@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BudgetFlow — Personal Finance Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">💰</div>
+      <span>BudgetFlow</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-tab="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-tab="transactions">
+        <span class="nav-icon">📋</span> Transactions
+      </a>
+      <a href="#" class="nav-item" data-tab="goals">
+        <span class="nav-icon">🎯</span> Savings Goals
+      </a>
+    </nav>
+
+    <!-- Quick Add -->
+    <div class="quick-add">
+      <h4>Quick Add</h4>
+
+      <div class="form-group">
+        <label>Type</label>
+        <div class="type-toggle">
+          <button class="type-btn active" id="typeIncome" data-type="income">+ Income</button>
+          <button class="type-btn" id="typeExpense" data-type="expense">− Expense</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="desc" placeholder="e.g. Salary, Rent..." maxlength="40"/>
+        <span class="field-err" id="descErr"></span>
+      </div>
+
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="amount" placeholder="0.00" min="1" max="9999999"/>
+        <span class="field-err" id="amountErr"></span>
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select id="category">
+          <option value="">Select category</option>
+          <optgroup label="Income">
+            <option value="Salary">💼 Salary</option>
+            <option value="Freelance">💻 Freelance</option>
+            <option value="Investment">📈 Investment</option>
+            <option value="Other Income">💵 Other Income</option>
+          </optgroup>
+          <optgroup label="Expense">
+            <option value="Food">🍕 Food</option>
+            <option value="Rent">🏠 Rent</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Health">💊 Health</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Education">📚 Education</option>
+            <option value="Utilities">💡 Utilities</option>
+            <option value="Other">📦 Other</option>
+          </optgroup>
+        </select>
+        <span class="field-err" id="categoryErr"></span>
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="date"/>
+      </div>
+
+      <button class="add-btn" id="addBtn">Add Transaction</button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSubtitle">Your financial overview</p>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select" id="monthFilter">
+          <option value="all">All Time</option>
+          <option value="0">January</option>
+          <option value="1">February</option>
+          <option value="2">March</option>
+          <option value="3">April</option>
+          <option value="4">May</option>
+          <option value="5">June</option>
+          <option value="6">July</option>
+          <option value="7">August</option>
+          <option value="8">September</option>
+          <option value="9">October</option>
+          <option value="10">November</option>
+          <option value="11">December</option>
+        </select>
+        <button class="clear-btn" id="clearAllBtn">🗑 Clear All</button>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD TAB ===== -->
+    <div class="tab-content active" id="tab-dashboard">
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card income-card">
+          <div class="card-icon">💚</div>
+          <div class="card-info">
+            <span class="card-label">Total Income</span>
+            <span class="card-value" id="totalIncome">₹0.00</span>
+          </div>
+          <div class="card-trend" id="incomeTrend">—</div>
+        </div>
+
+        <div class="summary-card expense-card">
+          <div class="card-icon">❤️</div>
+          <div class="card-info">
+            <span class="card-label">Total Expenses</span>
+            <span class="card-value" id="totalExpense">₹0.00</span>
+          </div>
+          <div class="card-trend" id="expenseTrend">—</div>
+        </div>
+
+        <div class="summary-card balance-card">
+          <div class="card-icon">💰</div>
+          <div class="card-info">
+            <span class="card-label">Net Balance</span>
+            <span class="card-value" id="netBalance">₹0.00</span>
+          </div>
+          <div class="card-trend" id="balanceTrend">—</div>
+        </div>
+
+        <div class="summary-card savings-card">
+          <div class="card-icon">🎯</div>
+          <div class="card-info">
+            <span class="card-label">Savings Rate</span>
+            <span class="card-value" id="savingsRate">0%</span>
+          </div>
+          <div class="card-trend">of income saved</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Expenses by Category</h3>
+          <p class="chart-sub">Where your money goes</p>
+          <div class="chart-wrap">
+            <canvas id="pieChart"></canvas>
+          </div>
+          <div class="chart-empty" id="pieEmpty">No expense data yet. Add some transactions!</div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Monthly Overview</h3>
+          <p class="chart-sub">Income vs Expenses</p>
+          <div class="chart-wrap">
+            <canvas id="barChart"></canvas>
+          </div>
+          <div class="chart-empty" id="barEmpty">No data yet. Add transactions to see trends!</div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="recent-card">
+        <div class="recent-header">
+          <h3>Recent Transactions</h3>
+          <a href="#" class="view-all" data-tab="transactions">View All →</a>
+        </div>
+        <div id="recentList" class="transaction-list">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No transactions yet. Add your first one!</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== TRANSACTIONS TAB ===== -->
+    <div class="tab-content" id="tab-transactions">
+
+      <div class="filter-bar">
+        <select class="filter-select" id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Salary">Salary</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Investment">Investment</option>
+          <option value="Food">Food</option>
+          <option value="Rent">Rent</option>
+          <option value="Transport">Transport</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Health">Health</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Education">Education</option>
+          <option value="Utilities">Utilities</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <select class="filter-select" id="typeFilter">
+          <option value="all">Income & Expenses</option>
+          <option value="income">Income Only</option>
+          <option value="expense">Expenses Only</option>
+        </select>
+      </div>
+
+      <div id="allTransactions" class="transaction-list">
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <p>No transactions yet!</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== GOALS TAB ===== -->
+    <div class="tab-content" id="tab-goals">
+
+      <!-- Add Goal Form -->
+      <div class="goal-form-card">
+        <h3>➕ Add Savings Goal</h3>
+        <div class="goal-form-row">
+          <div class="form-group">
+            <label>Goal Name</label>
+            <input type="text" id="goalName" placeholder="e.g. New Laptop, Emergency Fund" maxlength="40"/>
+            <span class="field-err" id="goalNameErr"></span>
+          </div>
+          <div class="form-group">
+            <label>Target Amount (₹)</label>
+            <input type="number" id="goalTarget" placeholder="e.g. 50000" min="1"/>
+            <span class="field-err" id="goalTargetErr"></span>
+          </div>
+          <div class="form-group">
+            <label>Saved So Far (₹)</label>
+            <input type="number" id="goalSaved" placeholder="e.g. 10000" min="0"/>
+          </div>
+          <button class="add-btn goal-add-btn" id="addGoalBtn">Add Goal</button>
+        </div>
+      </div>
+
+      <!-- Goals List -->
+      <div id="goalsList" class="goals-grid">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <p>No goals yet. Add your first savings goal above!</p>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
